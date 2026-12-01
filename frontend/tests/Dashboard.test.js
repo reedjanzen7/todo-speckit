@@ -338,7 +338,7 @@ describe("Feature 3 — Todo List Item Management", () => {
       await buttonByText(wrapper, "Save").trigger("click");
       await flushPromises();
 
-      expect(todoServices.updateTodo).toHaveBeenCalledWith(10, { title: "Buy oat milk" });
+      expect(todoServices.updateTodo).toHaveBeenCalledWith(10, { title: "Buy oat milk", dueDate: null });
       expect(wrapper.text()).toContain("Buy oat milk");
       expect(wrapper.text()).not.toContain("Buy milk");
     });
@@ -359,6 +359,134 @@ describe("Feature 3 — Todo List Item Management", () => {
       expect(todoServices.deleteTodo).toHaveBeenCalledWith(10);
       expect(wrapper.text()).not.toContain("Buy milk");
       expect(wrapper.text()).toContain("No todos in this list yet.");
+    });
+  });
+});
+
+function localDate(offsetDays) {
+  const date = new Date();
+  date.setHours(12, 0, 0, 0);
+  date.setDate(date.getDate() + offsetDays);
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+function formatDueDate(value) {
+  const [year, month, day] = value.split("-").map(Number);
+  return new Date(year, month - 1, day).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+describe("Feature 5 — Todo Due Date", () => {
+  beforeEach(() => {
+    listServices.getLists.mockReset();
+    listServices.createList.mockReset();
+    listServices.updateList.mockReset();
+    listServices.deleteList.mockReset();
+    listServices.getLists.mockResolvedValue({ data: [{ id: 1, name: "Groceries", userId: 7 }] });
+    todoServices.getTodos.mockReset();
+    todoServices.createTodo.mockReset();
+    todoServices.updateTodo.mockReset();
+    todoServices.deleteTodo.mockReset();
+    todoServices.getTodos.mockResolvedValue({ data: [] });
+  });
+
+  describe("US-5.1 — Set a due date when creating a todo", () => {
+    it("User adds a todo with a due date", async () => {
+      todoServices.createTodo.mockResolvedValue({
+        data: todoRecord({ dueDate: "2026-07-15" }),
+      });
+      const wrapper = await mountDashboard();
+
+      await openItems(wrapper, "Groceries");
+      await buttonByText(wrapper, "+ Add Item").trigger("click");
+      await wrapper.get('input[name="todoTitle"]').setValue("Buy milk");
+      await wrapper.get('input[name="dueDate"]').setValue("2026-07-15");
+      await buttonByText(wrapper, "Add").trigger("click");
+      await flushPromises();
+
+      expect(todoServices.createTodo).toHaveBeenCalledWith(1, {
+        title: "Buy milk",
+        dueDate: "2026-07-15",
+      });
+      expect(wrapper.text()).toContain("Jul 15, 2026");
+    });
+  });
+
+  describe("US-5.3 — Edit or clear a due date", () => {
+    it("User sets a due date when editing a todo", async () => {
+      todoServices.getTodos.mockResolvedValue({ data: [todoRecord()] });
+      todoServices.updateTodo.mockResolvedValue({
+        data: todoRecord({ dueDate: "2026-07-20" }),
+      });
+      const wrapper = await mountDashboard();
+
+      await openItems(wrapper, "Groceries");
+      await wrapper.get('[aria-label="Edit todo"]').trigger("click");
+      await wrapper.get('input[name="dueDate"]').setValue("2026-07-20");
+      await buttonByText(wrapper, "Save").trigger("click");
+      await flushPromises();
+
+      expect(todoServices.updateTodo).toHaveBeenCalledWith(10, {
+        title: "Buy milk",
+        dueDate: "2026-07-20",
+      });
+      expect(wrapper.text()).toContain("Jul 20, 2026");
+    });
+
+    it("User clears a due date when editing a todo", async () => {
+      todoServices.getTodos.mockResolvedValue({
+        data: [todoRecord({ dueDate: "2026-07-20" })],
+      });
+      todoServices.updateTodo.mockResolvedValue({ data: todoRecord({ dueDate: null }) });
+      const wrapper = await mountDashboard();
+
+      await openItems(wrapper, "Groceries");
+      expect(wrapper.text()).toContain("Jul 20, 2026");
+      await wrapper.get('[aria-label="Edit todo"]').trigger("click");
+      await wrapper.get('input[name="dueDate"]').setValue("");
+      await buttonByText(wrapper, "Save").trigger("click");
+      await flushPromises();
+
+      expect(todoServices.updateTodo).toHaveBeenCalledWith(10, {
+        title: "Buy milk",
+        dueDate: null,
+      });
+      expect(wrapper.text()).not.toContain("Jul 20, 2026");
+    });
+  });
+
+  describe("US-5.4 — Spot overdue todos", () => {
+    it("Incomplete todo past due date is styled as overdue", async () => {
+      const yesterday = localDate(-1);
+      todoServices.getTodos.mockResolvedValue({
+        data: [todoRecord({ dueDate: yesterday, completed: false })],
+      });
+      const wrapper = await mountDashboard();
+
+      await openItems(wrapper, "Groceries");
+
+      const due = wrapper.get(".todo-due");
+      expect(due.text()).toBe(formatDueDate(yesterday));
+      expect(due.classes()).toContain("text-error");
+    });
+
+    it("Completed todo past due date is not styled as overdue", async () => {
+      const yesterday = localDate(-1);
+      todoServices.getTodos.mockResolvedValue({
+        data: [todoRecord({ dueDate: yesterday, completed: true })],
+      });
+      const wrapper = await mountDashboard();
+
+      await openItems(wrapper, "Groceries");
+
+      const due = wrapper.get(".todo-due");
+      expect(due.text()).toBe(formatDueDate(yesterday));
+      expect(due.classes()).not.toContain("text-error");
     });
   });
 });

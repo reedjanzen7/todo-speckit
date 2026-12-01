@@ -25,11 +25,44 @@ const editTodoOpen = ref(false);
 const deleteTodoOpen = ref(false);
 const selectedTodo = ref(null);
 const draftTitle = ref("");
+const draftDueDate = ref("");
 const addForm = ref(null);
 const editTodoForm = ref(null);
 
 const nameRules = [(value) => !!value?.trim() || "List name is required."];
 const titleRules = [(value) => !!value?.trim() || "Todo title is required."];
+const dueDateRules = [
+  (value) => !value || isCalendarDate(value) || "Due date must be a valid date in YYYY-MM-DD format.",
+];
+
+function isCalendarDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(year, month - 1, day);
+  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
+}
+
+function formatDueDate(value) {
+  const [year, month, day] = String(value).slice(0, 10).split("-").map(Number);
+  return new Date(year, month - 1, day).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+function isOverdue(todo) {
+  if (todo.completed || !todo.dueDate) {
+    return false;
+  }
+  const [year, month, day] = String(todo.dueDate).slice(0, 10).split("-").map(Number);
+  const due = new Date(year, month - 1, day);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return due < today;
+}
 
 function sortByName(rows) {
   return [...rows].sort((left, right) => left.name.localeCompare(right.name));
@@ -159,6 +192,7 @@ async function openItems(list) {
 
 function openAddTodo() {
   draftTitle.value = "";
+  draftDueDate.value = "";
   todoDialogError.value = "";
   addOpen.value = true;
 }
@@ -166,6 +200,7 @@ function openAddTodo() {
 function openEditTodo(todo) {
   selectedTodo.value = todo;
   draftTitle.value = todo.title;
+  draftDueDate.value = todo.dueDate ? String(todo.dueDate).slice(0, 10) : "";
   todoDialogError.value = "";
   editTodoOpen.value = true;
 }
@@ -186,9 +221,11 @@ async function createTodo() {
 
   saving.value = true;
   try {
-    const response = await todoServices.createTodo(selectedList.value.id, {
-      title: draftTitle.value.trim(),
-    });
+    const payload = { title: draftTitle.value.trim() };
+    if (draftDueDate.value) {
+      payload.dueDate = draftDueDate.value;
+    }
+    const response = await todoServices.createTodo(selectedList.value.id, payload);
     todos.value = sortTodos([...todos.value, response.data]);
     addOpen.value = false;
   } catch (error) {
@@ -210,6 +247,7 @@ async function saveTodo() {
   try {
     const response = await todoServices.updateTodo(selectedTodo.value.id, {
       title: draftTitle.value.trim(),
+      dueDate: draftDueDate.value || null,
     });
     replaceTodo(response.data);
     editTodoOpen.value = false;
@@ -371,6 +409,9 @@ onMounted(loadLists);
               >
                 {{ todo.title }}
               </v-list-item-title>
+              <v-list-item-subtitle v-if="todo.dueDate">
+                <span class="todo-due" :class="{ 'text-error': isOverdue(todo) }">{{ formatDueDate(todo.dueDate) }}</span>
+              </v-list-item-subtitle>
               <template #append>
                 <v-btn icon size="small" aria-label="Edit todo" @click="openEditTodo(todo)">
                   <v-icon>mdi-pencil</v-icon>
@@ -396,6 +437,7 @@ onMounted(loadLists);
               <v-alert v-if="todoDialogError" type="error" class="mb-4">{{ todoDialogError }}</v-alert>
               <v-form ref="addForm" @submit.prevent="createTodo">
                 <v-text-field v-model="draftTitle" name="todoTitle" label="Todo title" :rules="titleRules" />
+                <v-text-field v-model="draftDueDate" name="dueDate" label="Due date" type="date" :rules="dueDateRules" />
               </v-form>
             </v-card-text>
             <v-card-actions>
@@ -417,6 +459,7 @@ onMounted(loadLists);
               <v-alert v-if="todoDialogError" type="error" class="mb-4">{{ todoDialogError }}</v-alert>
               <v-form ref="editTodoForm" @submit.prevent="saveTodo">
                 <v-text-field v-model="draftTitle" name="todoTitle" label="Todo title" :rules="titleRules" />
+                <v-text-field v-model="draftDueDate" name="dueDate" label="Due date" type="date" :rules="dueDateRules" />
               </v-form>
             </v-card-text>
             <v-card-actions>

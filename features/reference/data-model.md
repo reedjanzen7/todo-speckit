@@ -1,6 +1,6 @@
 # Data Model Reference
 
-**Status:** Features 1–4 — users, sessions, lists, todos, and profile updates on the existing `users` table.
+**Status:** Features 1–5 — users, sessions, lists, todos with optional due dates, and profile updates.
 
 This snapshot matches the models registered in `backend/app/models/index.js`.
 
@@ -52,6 +52,7 @@ Owned lists. `name` is trimmed and limited to 100 characters by the API. `userId
 | `listId` | INTEGER FK | Required; references `lists.id`; removed when the list is deleted |
 | `title` | STRING(255) | Required; trimmed; max 255 characters |
 | `completed` | BOOLEAN | Required; default `false` |
+| `dueDate` | DATEONLY | Nullable; calendar date `YYYY-MM-DD`; omitted on create means none |
 | `userId` | INTEGER FK | Required; references `users.id`; set from the authenticated user on create |
 | `createdAt` | DATE | Sequelize timestamp |
 | `updatedAt` | DATE | Sequelize timestamp |
@@ -74,3 +75,4 @@ Owned lists. `name` is trimmed and limited to 100 characters by the API. `userId
 | `users`, `sessions` | Feature 1 |
 | `lists` | Feature 2 |
 | `todos` | Feature 3 |
+| Todo `dueDate` | Feature 5 |

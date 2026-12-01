@@ -1,6 +1,6 @@
 # Behavior & Rules Reference
 
-**Living snapshot** of product rules implemented through Feature 4.
+**Living snapshot** of product rules implemented through Feature 5.
 
 These files answer: *"What rules does the app enforce right now?"*  
 They do **not** authorize new scope — implement only from `features/feature-*.md`.
@@ -69,6 +69,9 @@ They do **not** authorize new scope — implement only from `features/feature-*.
 | The dashboard is one lists view titled **My Lists**. Empty copy: **No lists yet. Create your first list.** | `Dashboard.vue` | Feature 2 |
 | **+ New List** opens a dialog with **Create** / **Cancel**. Edit and delete are icon actions (**Edit list**, **Delete list**) with rename and confirm dialogs. | `Dashboard.vue` | Feature 2 |
 | Each list row has **View items for {name}**. The items dialog is titled **{name} — Items**, with **+ Add Item**, a checkbox, edit, and delete. Empty copy: **No todos in this list yet.** Completed titles are struck through. **+ Add Item** is not on the lists view. | `Dashboard.vue` | Feature 3 |
+| A todo due date is optional. The add and edit dialogs use a date field. An empty date means no due date. Clearing it on edit sends `null`. A set date is shown as a calendar date, such as **Jul 15, 2026**. | Items dialog and `todo.controller` | Feature 5 |
+| An incomplete todo whose due date is before today in the browser's local calendar shows that date in the error color. A completed todo keeps the date and does not use that styling. | `Dashboard.vue` | Feature 5 |
+| An invalid due date returns `400` **Due date must be a valid date in YYYY-MM-DD format.** Omitting `dueDate` on update leaves the stored date unchanged. | `todo.controller` | Feature 5 |
 | An empty list name blocks the API call with **List name is required.** A too-long name is sent and the server message is shown in `<v-alert type="error">`. | `Dashboard.vue` | Feature 2 |
 | Failed login or register shows the server message in `<v-alert type="error">`. | Login and Register views | Feature 1 |
 
@@ -79,4 +82,5 @@ They do **not** authorize new scope — implement only from `features/feature-*.
 | Registration, login, logout, session persistence, route guard | Feature 1 |
 | List CRUD, dashboard, `MenuBar` sign-out | Feature 2 |
 | Todo items in the list items dialog | Feature 3 |
+| Todo due dates | Feature 5 |
 | Profile dropdown and edit | Feature 4 |

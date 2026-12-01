@@ -1,6 +1,6 @@
 # API Reference
 
-**Status:** Feature 1 auth, Feature 2 lists, Feature 3 todos, and Feature 4 profile.
+**Status:** Feature 1 auth, Feature 2 lists, Feature 3 todos, Feature 4 profile, and Feature 5 due dates.
 
 Base path: `/todo` (see `backend/server.js`). Todo items are Feature 3.
 
@@ -22,7 +22,7 @@ Protected routes require `Authorization: Bearer <token>`. The token must match a
 | `DELETE` | `/todo/lists/:listId` | Yes | Delete a list owned by the caller and its todos |
 | `GET` | `/todo/lists/:listId/todos` | Yes | Return the caller's todos in an owned list |
 | `POST` | `/todo/lists/:listId/todos` | Yes | Add a todo to an owned list |
-| `PUT` | `/todo/todos/:id` | Yes | Update an owned todo's title and/or completed flag |
+| `PUT` | `/todo/todos/:id` | Yes | Update an owned todo's title, completed flag, and/or due date |
 | `DELETE` | `/todo/todos/:id` | Yes | Delete an owned todo |
 | `GET` | `/todo/users/:id` | Yes | Fetch the signed-in user's own profile |
 | `PUT` | `/todo/users/:id` | Yes | Update the signed-in user's own profile |
@@ -125,8 +125,10 @@ Todo routes require a session. `userId` and `listId` in a create body are ignore
 `POST /todo/lists/:listId/todos`
 
 ```json
-{ "title": "Buy milk" }
+{ "title": "Buy milk", "dueDate": "2026-07-15" }
 ```
+
+`dueDate` is optional. Omit it or send `null` for no due date. An invalid date returns `400` `{ "message": "Due date must be a valid date in YYYY-MM-DD format." }`.
 
 Success `201`:
 
@@ -136,15 +138,16 @@ Success `201`:
   "listId": 1,
   "title": "Buy milk",
   "completed": false,
+  "dueDate": "2026-07-15",
   "userId": 42,
   "createdAt": "2026-07-02T12:05:00.000Z",
   "updatedAt": "2026-07-02T12:05:00.000Z"
 }
 ```
 
-New todos are `completed: false`. Titles are trimmed. A blank title returns `400` `{ "message": "Todo title is required." }`. A title longer than 255 characters returns `400` `{ "message": "Todo title must be 255 characters or fewer." }`.
+`dueDate` is `null` when it was not set. New todos are `completed: false`. Titles are trimmed. A blank title returns `400` `{ "message": "Todo title is required." }`. A title longer than 255 characters returns `400` `{ "message": "Todo title must be 255 characters or fewer." }`.
 
-`PUT /todo/todos/:id` accepts `title` and/or `completed` and returns `200` with the updated todo. `DELETE /todo/todos/:id` returns `200` `{ "message": "Todo deleted." }`.
+`PUT /todo/todos/:id` accepts any combination of `title`, `completed`, and `dueDate`. Sending `dueDate: null` clears it. Omitting `dueDate` leaves the stored date unchanged. The response is `200` with the updated todo. `DELETE /todo/todos/:id` returns `200` `{ "message": "Todo deleted." }`.
 
 ## Profile
 
@@ -192,4 +195,5 @@ Success `200`:
 | Register, login, logout | Feature 1 |
 | List CRUD, alphabetical list responses | Feature 2 |
 | Todo items | Feature 3 |
+| Todo due dates | Feature 5 |
 | Profile read and update | Feature 4 |
