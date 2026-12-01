@@ -1,6 +1,6 @@
 # Data Model Reference
 
-**Status:** Feature 1 users and sessions, plus the Feature 2 `lists` table.
+**Status:** Features 1–3 — users, sessions, lists, and todos.
 
 This snapshot matches the models registered in `backend/app/models/index.js`.
 
@@ -44,12 +44,28 @@ Owned lists. `name` is trimmed and limited to 100 characters by the API. `userId
 | `createdAt` | DATE | Sequelize timestamp |
 | `updatedAt` | DATE | Sequelize timestamp |
 
+### `todos`
+
+| Field | Type | Rules |
+|-------|------|-------|
+| `id` | INTEGER PK | Auto-increment |
+| `listId` | INTEGER FK | Required; references `lists.id`; removed when the list is deleted |
+| `title` | STRING(255) | Required; trimmed; max 255 characters |
+| `completed` | BOOLEAN | Required; default `false` |
+| `userId` | INTEGER FK | Required; references `users.id`; set from the authenticated user on create |
+| `createdAt` | DATE | Sequelize timestamp |
+| `updatedAt` | DATE | Sequelize timestamp |
+
 ## Associations
 
 - `User hasMany Session` (`sessions.userId`)
 - `Session belongsTo User`
 - `User hasMany List` (`lists.userId`)
 - `List belongsTo User`
+- `List hasMany Todo` (`todos.listId`, delete cascades)
+- `Todo belongsTo List`
+- `User hasMany Todo` (`todos.userId`)
+- `Todo belongsTo User`
 
 ## Feature provenance
 
@@ -57,3 +73,4 @@ Owned lists. `name` is trimmed and limited to 100 characters by the API. `userId
 |------|------------|
 | `users`, `sessions` | Feature 1 |
 | `lists` | Feature 2 |
+| `todos` | Feature 3 |

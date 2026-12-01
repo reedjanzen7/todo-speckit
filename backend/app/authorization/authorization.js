@@ -4,6 +4,7 @@ import logger from "../config/logger.js";
 const Session = db.session;
 const User = db.user;
 const List = db.list;
+const Todo = db.todo;
 
 /**
  * Resolve Authorization: Bearer <token> to exactly one user.
@@ -39,6 +40,11 @@ export async function authenticate(req, res, next) {
 
 export async function getAccessibleListOrNull(req, listId) {
   const row = await List.findOne({ where: { id: listId, userId: req.user.id } });
+  return row ?? null;
+}
+
+export async function getAccessibleTodoOrNull(req, todoId) {
+  const row = await Todo.findOne({ where: { id: todoId, userId: req.user.id } });
   return row ?? null;
 }
 

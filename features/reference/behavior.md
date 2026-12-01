@@ -1,6 +1,6 @@
 # Behavior & Rules Reference
 
-**Living snapshot** of product rules implemented through Feature 2.
+**Living snapshot** of product rules implemented through Feature 3.
 
 These files answer: *"What rules does the app enforce right now?"*  
 They do **not** authorize new scope — implement only from `features/feature-*.md`.
@@ -45,6 +45,11 @@ They do **not** authorize new scope — implement only from `features/feature-*.
 | Create sets `userId` from `req.user.id` and ignores a body `userId`. Ownership never changes. | `list.controller` `create` | Feature 2 |
 | Rename and delete use `getAccessibleListOrNull`. Another user's list returns `404`, never `403`, with message `List with id=<id> not found.` | `authorization.js` | Feature 2 |
 | List names are trimmed. Empty: **List name is required.** Longer than 100 characters: **List name must be 100 characters or fewer.** | Dashboard form and `list.controller` | Feature 2 |
+| Deleting a list deletes its todos. | `List hasMany Todo` `onDelete: CASCADE` | Feature 3 |
+| Todos are visible only to their owner. A foreign list returns `404` `List with id=<id> not found.` A foreign todo returns `404` `Todo with id=<id> not found.` | `getAccessibleListOrNull`, `getAccessibleTodoOrNull` | Feature 3 |
+| A new todo's `userId` comes from `req.user.id` and its `listId` from the owned parent list. Body `userId` and `listId` are ignored. New todos start incomplete. | `todo.controller` `create` | Feature 3 |
+| Todo titles are trimmed. Empty: **Todo title is required.** Longer than 255 characters: **Todo title must be 255 characters or fewer.** | Items dialog and `todo.controller` | Feature 3 |
+| Todos are ordered incomplete first, then oldest `createdAt` first. | `todo.controller` `findAll` | Feature 3 |
 | No auth response includes another user's profile or session. | register/login payload | Feature 1 |
 
 ## Client session
@@ -60,6 +65,7 @@ They do **not** authorize new scope — implement only from `features/feature-*.
 | `MenuBar` shows the signed-in user's name and is hidden on login and register. | `App.vue`, `MenuBar.vue` | Feature 2 |
 | The dashboard is one lists view titled **My Lists**. Empty copy: **No lists yet. Create your first list.** | `Dashboard.vue` | Feature 2 |
 | **+ New List** opens a dialog with **Create** / **Cancel**. Edit and delete are icon actions (**Edit list**, **Delete list**) with rename and confirm dialogs. | `Dashboard.vue` | Feature 2 |
+| Each list row has **View items for {name}**. The items dialog is titled **{name} — Items**, with **+ Add Item**, a checkbox, edit, and delete. Empty copy: **No todos in this list yet.** Completed titles are struck through. **+ Add Item** is not on the lists view. | `Dashboard.vue` | Feature 3 |
 | An empty list name blocks the API call with **List name is required.** A too-long name is sent and the server message is shown in `<v-alert type="error">`. | `Dashboard.vue` | Feature 2 |
 | Failed login or register shows the server message in `<v-alert type="error">`. | Login and Register views | Feature 1 |
 
@@ -69,3 +75,4 @@ They do **not** authorize new scope — implement only from `features/feature-*.
 |------|------------|
 | Registration, login, logout, session persistence, route guard | Feature 1 |
 | List CRUD, dashboard, `MenuBar` sign-out | Feature 2 |
+| Todo items in the list items dialog | Feature 3 |

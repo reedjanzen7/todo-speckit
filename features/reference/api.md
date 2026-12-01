@@ -1,6 +1,6 @@
 # API Reference
 
-**Status:** Feature 1 auth plus Feature 2 list management.
+**Status:** Feature 1 auth, Feature 2 lists, and Feature 3 todos.
 
 Base path: `/todo` (see `backend/server.js`). Todo items are Feature 3.
 
@@ -19,7 +19,11 @@ Protected routes require `Authorization: Bearer <token>`. The token must match a
 | `GET` | `/todo/lists` | Yes | Return the caller's lists, ordered by name |
 | `POST` | `/todo/lists` | Yes | Create a list owned by the caller |
 | `PUT` | `/todo/lists/:listId` | Yes | Rename a list owned by the caller |
-| `DELETE` | `/todo/lists/:listId` | Yes | Delete a list owned by the caller |
+| `DELETE` | `/todo/lists/:listId` | Yes | Delete a list owned by the caller and its todos |
+| `GET` | `/todo/lists/:listId/todos` | Yes | Return the caller's todos in an owned list |
+| `POST` | `/todo/lists/:listId/todos` | Yes | Add a todo to an owned list |
+| `PUT` | `/todo/todos/:id` | Yes | Update an owned todo's title and/or completed flag |
+| `DELETE` | `/todo/todos/:id` | Yes | Delete an owned todo |
 
 ## Register
 
@@ -108,7 +112,37 @@ The saved `userId` is `req.user.id`. Blank names return `400` `{ "message": "Lis
 
 `PUT /todo/lists/:listId` uses the same name rules and returns `200` with the updated list object.
 
-`DELETE /todo/lists/:listId` returns `200` `{ "message": "List deleted." }`.
+`DELETE /todo/lists/:listId` returns `200` `{ "message": "List deleted." }`. Todos in that list are deleted with it.
+
+## Todos
+
+Todo routes require a session. `userId` and `listId` in a create body are ignored. The parent list must belong to `req.user.id`, or the API returns `404` `{ "message": "List with id=<id> not found." }`. A todo owned by someone else returns `404` `{ "message": "Todo with id=<id> not found." }`.
+
+`GET /todo/lists/:listId/todos` returns `200` and the caller's todos for that list. Incomplete todos come first, then older `createdAt` first.
+
+`POST /todo/lists/:listId/todos`
+
+```json
+{ "title": "Buy milk" }
+```
+
+Success `201`:
+
+```json
+{
+  "id": 10,
+  "listId": 1,
+  "title": "Buy milk",
+  "completed": false,
+  "userId": 42,
+  "createdAt": "2026-07-02T12:05:00.000Z",
+  "updatedAt": "2026-07-02T12:05:00.000Z"
+}
+```
+
+New todos are `completed: false`. Titles are trimmed. A blank title returns `400` `{ "message": "Todo title is required." }`. A title longer than 255 characters returns `400` `{ "message": "Todo title must be 255 characters or fewer." }`.
+
+`PUT /todo/todos/:id` accepts `title` and/or `completed` and returns `200` with the updated todo. `DELETE /todo/todos/:id` returns `200` `{ "message": "Todo deleted." }`.
 
 ## Conventions
 
@@ -122,3 +156,4 @@ The saved `userId` is `req.user.id`. Blank names return `400` `{ "message": "Lis
 |------|------------|
 | Register, login, logout | Feature 1 |
 | List CRUD, alphabetical list responses | Feature 2 |
+| Todo items | Feature 3 |
