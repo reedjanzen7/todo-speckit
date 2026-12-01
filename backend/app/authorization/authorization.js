@@ -48,6 +48,15 @@ export async function getAccessibleTodoOrNull(req, todoId) {
   return row ?? null;
 }
 
+export async function getAccessibleUserOrNull(req, userId) {
+  if (Number(userId) !== Number(req.user.id)) {
+    return null;
+  }
+
+  const row = await User.findByPk(userId);
+  return row ?? null;
+}
+
 export function requireAdmin(req, res, next) {
   if (req.user?.role === "admin" || req.user?.role === "superadmin") {
     return next();

@@ -1,6 +1,6 @@
 # Behavior & Rules Reference
 
-**Living snapshot** of product rules implemented through Feature 3.
+**Living snapshot** of product rules implemented through Feature 4.
 
 These files answer: *"What rules does the app enforce right now?"*  
 They do **not** authorize new scope — implement only from `features/feature-*.md`.
@@ -61,8 +61,11 @@ They do **not** authorize new scope — implement only from `features/feature-*.
 | A `401` or `Unauthorized` response clears `user` and sends the browser to login. | `services.js` response interceptor | Feature 1 |
 | A route other than login or register, with no `user` in storage, redirects to login. | `router.beforeEach` | Feature 1 |
 | A stored session visiting login redirects to home. | `router.beforeEach` | Feature 1 |
-| After register or login the browser opens the dashboard. **Sign out** lives in `MenuBar`, calls logout, removes `user`, and opens login. | Login, Register, `MenuBar` | Feature 2 |
-| `MenuBar` shows the signed-in user's name and is hidden on login and register. | `App.vue`, `MenuBar.vue` | Feature 2 |
+| After register or login the browser opens the dashboard. **Log out** is in the profile menu, calls logout, removes `user`, and opens login. The menu bar has no **Sign out** button. | `MenuBar` | Feature 4 |
+| The menu bar user icon opens a dropdown with full name, username, email, **Edit Profile**, and **Log out**. | `MenuBar` | Feature 4 |
+| Profile edit uses the same email rules as registration. Empty password leaves the current password. A new password must be at least 8 characters and match confirmation: **Passwords do not match.** / **Password must be at least 8 characters.** | Edit Profile dialog and `user.controller` | Feature 4 |
+| A user can read and update only their own profile. Another id returns `404` `User with id=<id> not found.` Duplicate username or email returns `400`. Successful save refreshes `localStorage` `user` and keeps the session token. | `getAccessibleUserOrNull`, `MenuBar` | Feature 4 |
+| `MenuBar` shows the signed-in user's name inside the profile dropdown and is hidden on login and register. | `App.vue`, `MenuBar.vue` | Feature 4 |
 | The dashboard is one lists view titled **My Lists**. Empty copy: **No lists yet. Create your first list.** | `Dashboard.vue` | Feature 2 |
 | **+ New List** opens a dialog with **Create** / **Cancel**. Edit and delete are icon actions (**Edit list**, **Delete list**) with rename and confirm dialogs. | `Dashboard.vue` | Feature 2 |
 | Each list row has **View items for {name}**. The items dialog is titled **{name} — Items**, with **+ Add Item**, a checkbox, edit, and delete. Empty copy: **No todos in this list yet.** Completed titles are struck through. **+ Add Item** is not on the lists view. | `Dashboard.vue` | Feature 3 |
@@ -76,3 +79,4 @@ They do **not** authorize new scope — implement only from `features/feature-*.
 | Registration, login, logout, session persistence, route guard | Feature 1 |
 | List CRUD, dashboard, `MenuBar` sign-out | Feature 2 |
 | Todo items in the list items dialog | Feature 3 |
+| Profile dropdown and edit | Feature 4 |

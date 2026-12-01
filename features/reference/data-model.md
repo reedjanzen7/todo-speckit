@@ -1,6 +1,6 @@
 # Data Model Reference
 
-**Status:** Features 1–3 — users, sessions, lists, and todos.
+**Status:** Features 1–4 — users, sessions, lists, todos, and profile updates on the existing `users` table.
 
 This snapshot matches the models registered in `backend/app/models/index.js`.
 
@@ -16,7 +16,7 @@ This snapshot matches the models registered in `backend/app/models/index.js`.
 | `email` | STRING | Required, unique |
 | `username` | STRING(100) | Required, unique; stored trimmed and lowercase |
 | `password` | STRING(255) | Required; bcrypt hash only; excluded by the User `defaultScope` |
-| `role` | STRING(20) | Required; default `worker` |
+| `role` | STRING(20) | Required; default `worker`; not changed by profile update |
 | `createdAt` | DATE | Sequelize timestamp |
 | `updatedAt` | DATE | Sequelize timestamp |
 

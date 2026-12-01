@@ -1,6 +1,6 @@
 # API Reference
 
-**Status:** Feature 1 auth, Feature 2 lists, and Feature 3 todos.
+**Status:** Feature 1 auth, Feature 2 lists, Feature 3 todos, and Feature 4 profile.
 
 Base path: `/todo` (see `backend/server.js`). Todo items are Feature 3.
 
@@ -24,6 +24,8 @@ Protected routes require `Authorization: Bearer <token>`. The token must match a
 | `POST` | `/todo/lists/:listId/todos` | Yes | Add a todo to an owned list |
 | `PUT` | `/todo/todos/:id` | Yes | Update an owned todo's title and/or completed flag |
 | `DELETE` | `/todo/todos/:id` | Yes | Delete an owned todo |
+| `GET` | `/todo/users/:id` | Yes | Fetch the signed-in user's own profile |
+| `PUT` | `/todo/users/:id` | Yes | Update the signed-in user's own profile |
 
 ## Register
 
@@ -144,6 +146,39 @@ New todos are `completed: false`. Titles are trimmed. A blank title returns `400
 
 `PUT /todo/todos/:id` accepts `title` and/or `completed` and returns `200` with the updated todo. `DELETE /todo/todos/:id` returns `200` `{ "message": "Todo deleted." }`.
 
+## Profile
+
+`GET /todo/users/:id` and `PUT /todo/users/:id` require a session and succeed only when `:id` is `req.user.id`. Another id returns `404` `{ "message": "User with id=<id> not found." }`. The response never includes `password`.
+
+`PUT` body:
+
+```json
+{
+  "fName": "Jane",
+  "lName": "Doe",
+  "email": "jane@example.com",
+  "username": "jdoe",
+  "password": "newpassword123"
+}
+```
+
+`password` is optional. Omit it to keep the current password. A non-empty password shorter than 8 characters returns `400` `{ "message": "Password must be at least 8 characters." }`. Blank required fields return `400`, for example `{ "message": "First name is required." }`. Duplicate username returns `400` `{ "message": "Username is already taken." }`. Duplicate email returns `400` `{ "message": "Email is already registered." }`. `role` is not changed.
+
+Success `200`:
+
+```json
+{
+  "id": 42,
+  "fName": "Jane",
+  "lName": "Doe",
+  "email": "jane@example.com",
+  "username": "jdoe",
+  "role": "worker",
+  "createdAt": "2026-07-02T12:00:00.000Z",
+  "updatedAt": "2026-07-02T12:05:00.000Z"
+}
+```
+
 ## Conventions
 
 - Flat JSON responses (no `{ success, data }` envelope).
@@ -157,3 +192,4 @@ New todos are `completed: false`. Titles are trimmed. A blank title returns `400
 | Register, login, logout | Feature 1 |
 | List CRUD, alphabetical list responses | Feature 2 |
 | Todo items | Feature 3 |
+| Profile read and update | Feature 4 |
