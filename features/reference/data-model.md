@@ -1,8 +1,8 @@
 # Data Model Reference
 
-**Status:** Feature 1 schema — users, sessions, and the lists table read by authenticated `GET /todo/lists`.
+**Status:** Feature 1 users and sessions, plus the Feature 2 `lists` table.
 
-List create, rename, and delete stay in Feature 2. This snapshot matches the models registered in `backend/app/models/index.js`.
+This snapshot matches the models registered in `backend/app/models/index.js`.
 
 ## Tables
 
@@ -34,7 +34,7 @@ List create, rename, and delete stay in Feature 2. This snapshot matches the mod
 
 ### `lists`
 
-Present so a signed-in user can read only their own rows. Feature 2 adds create, rename, and delete.
+Owned lists. `name` is trimmed and limited to 100 characters by the API. `userId` is set from the authenticated user on create and is not changed later.
 
 | Field | Type | Rules |
 |-------|------|-------|
@@ -56,4 +56,4 @@ Present so a signed-in user can read only their own rows. Feature 2 adds create,
 | Area | Introduced |
 |------|------------|
 | `users`, `sessions` | Feature 1 |
-| `lists` read model (`userId` ownership) | Feature 1 (read); writes in Feature 2 |
+| `lists` | Feature 2 |

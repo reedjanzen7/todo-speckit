@@ -1,8 +1,8 @@
 # API Reference
 
-**Status:** Feature 1 auth routes, plus the authenticated list read used to prove a session.
+**Status:** Feature 1 auth plus Feature 2 list management.
 
-Base path: `/todo` (see `backend/server.js`). Feature 2 adds list create, rename, and delete. Feature 1 does not expose a todo-item API or a full dashboard.
+Base path: `/todo` (see `backend/server.js`). Todo items are Feature 3.
 
 ## Auth
 
@@ -16,7 +16,10 @@ Protected routes require `Authorization: Bearer <token>`. The token must match a
 | `POST` | `/todo/register` | No | Create a user and a 24-hour session |
 | `POST` | `/todo/login` | No | Authenticate with username and password; reuse a non-expired session when one exists |
 | `POST` | `/todo/logout` | Yes | Delete the current session row |
-| `GET` | `/todo/lists` | Yes | Return lists whose `userId` is `req.user.id` |
+| `GET` | `/todo/lists` | Yes | Return the caller's lists, ordered by name |
+| `POST` | `/todo/lists` | Yes | Create a list owned by the caller |
+| `PUT` | `/todo/lists/:listId` | Yes | Rename a list owned by the caller |
+| `DELETE` | `/todo/lists/:listId` | Yes | Delete a list owned by the caller |
 
 ## Register
 
@@ -77,13 +80,35 @@ A second login for the same user returns the existing token while `expirationDat
 
 Success `200`: `{ "message": "Signed out." }`. The session row is deleted. A later request with that token returns `401`.
 
-## Lists read
+## Lists
 
-`GET /todo/lists`
+Every list route requires a session. `userId` in a request body is ignored. Reads, renames, and deletes include `userId: req.user.id`. A list owned by someone else returns `404` `{ "message": "List with id=<id> not found." }`, never `403`. An id that is not a number returns `400` `{ "message": "List id must be a number." }`. Missing or invalid tokens return `401` `{ "message": "Unauthorized! ..." }`.
 
-Success `200`: a JSON array of lists owned by the caller (possibly empty). Each item includes `id`, `name`, `userId`, `createdAt`, and `updatedAt`. Another user's lists are omitted.
+`GET /todo/lists` returns `200` and a JSON array of the caller's lists, sorted A–Z by `name`. The array may be empty.
 
-Missing, expired, or unknown tokens return `401` `{ "message": "Unauthorized! ..." }`.
+`POST /todo/lists`
+
+```json
+{ "name": "Groceries" }
+```
+
+Success `201`:
+
+```json
+{
+  "id": 1,
+  "name": "Groceries",
+  "userId": 42,
+  "createdAt": "2026-07-02T12:00:00.000Z",
+  "updatedAt": "2026-07-02T12:00:00.000Z"
+}
+```
+
+The saved `userId` is `req.user.id`. Blank names return `400` `{ "message": "List name is required." }`. Names longer than 100 characters return `400` `{ "message": "List name must be 100 characters or fewer." }`. Names are trimmed before save.
+
+`PUT /todo/lists/:listId` uses the same name rules and returns `200` with the updated list object.
+
+`DELETE /todo/lists/:listId` returns `200` `{ "message": "List deleted." }`.
 
 ## Conventions
 
@@ -96,5 +121,4 @@ Missing, expired, or unknown tokens return `401` `{ "message": "Unauthorized! ..
 | Area | Introduced |
 |------|------------|
 | Register, login, logout | Feature 1 |
-| `GET /todo/lists` (owned rows only) | Feature 1 |
-| List create, rename, delete | Feature 2 |
+| List CRUD, alphabetical list responses | Feature 2 |

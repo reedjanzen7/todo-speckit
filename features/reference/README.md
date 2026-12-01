@@ -29,5 +29,5 @@ They do **not** authorize new scope — implement only from `features/feature-*.
 
 | Area | Introduced |
 |------|------------|
-| Auth, sessions, protected home | Feature 1 |
-| Owned-list read (`GET /todo/lists`) | Feature 1 |
+| Auth, sessions | Feature 1 |
+| Lists, dashboard, `MenuBar` | Feature 2 |

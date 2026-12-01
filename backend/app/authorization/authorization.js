@@ -3,6 +3,7 @@ import logger from "../config/logger.js";
 
 const Session = db.session;
 const User = db.user;
+const List = db.list;
 
 /**
  * Resolve Authorization: Bearer <token> to exactly one user.
@@ -34,6 +35,11 @@ export async function authenticate(req, res, next) {
     logger.error(err.message);
     return res.status(401).send({ message: "Unauthorized! Invalid or expired session." });
   }
+}
+
+export async function getAccessibleListOrNull(req, listId) {
+  const row = await List.findOne({ where: { id: listId, userId: req.user.id } });
+  return row ?? null;
 }
 
 export function requireAdmin(req, res, next) {

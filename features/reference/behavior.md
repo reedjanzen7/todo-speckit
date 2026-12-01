@@ -1,6 +1,6 @@
 # Behavior & Rules Reference
 
-**Living snapshot** of product rules implemented with Feature 1.
+**Living snapshot** of product rules implemented through Feature 2.
 
 These files answer: *"What rules does the app enforce right now?"*  
 They do **not** authorize new scope — implement only from `features/feature-*.md`.
@@ -41,7 +41,10 @@ They do **not** authorize new scope — implement only from `features/feature-*.
 
 | Rule | Enforcement | Introduced |
 |------|-------------|------------|
-| `GET /todo/lists` returns only rows with `userId = req.user.id`. | `list.controller` `findAll` | Feature 1 |
+| `GET /todo/lists` returns only rows with `userId = req.user.id`, sorted A–Z by name. | `list.controller` `findAll` | Feature 2 |
+| Create sets `userId` from `req.user.id` and ignores a body `userId`. Ownership never changes. | `list.controller` `create` | Feature 2 |
+| Rename and delete use `getAccessibleListOrNull`. Another user's list returns `404`, never `403`, with message `List with id=<id> not found.` | `authorization.js` | Feature 2 |
+| List names are trimmed. Empty: **List name is required.** Longer than 100 characters: **List name must be 100 characters or fewer.** | Dashboard form and `list.controller` | Feature 2 |
 | No auth response includes another user's profile or session. | register/login payload | Feature 1 |
 
 ## Client session
@@ -53,8 +56,11 @@ They do **not** authorize new scope — implement only from `features/feature-*.
 | A `401` or `Unauthorized` response clears `user` and sends the browser to login. | `services.js` response interceptor | Feature 1 |
 | A route other than login or register, with no `user` in storage, redirects to login. | `router.beforeEach` | Feature 1 |
 | A stored session visiting login redirects to home. | `router.beforeEach` | Feature 1 |
-| After register or login the browser opens home. Sign out calls logout, removes `user`, and opens login. | Login, Register, Home | Feature 1 |
-| Home is a full-screen placeholder: **Welcome, {first name}** and a **Sign out** button. No `MenuBar`. | `Home.vue`, `App.vue` | Feature 1 |
+| After register or login the browser opens the dashboard. **Sign out** lives in `MenuBar`, calls logout, removes `user`, and opens login. | Login, Register, `MenuBar` | Feature 2 |
+| `MenuBar` shows the signed-in user's name and is hidden on login and register. | `App.vue`, `MenuBar.vue` | Feature 2 |
+| The dashboard is one lists view titled **My Lists**. Empty copy: **No lists yet. Create your first list.** | `Dashboard.vue` | Feature 2 |
+| **+ New List** opens a dialog with **Create** / **Cancel**. Edit and delete are icon actions (**Edit list**, **Delete list**) with rename and confirm dialogs. | `Dashboard.vue` | Feature 2 |
+| An empty list name blocks the API call with **List name is required.** A too-long name is sent and the server message is shown in `<v-alert type="error">`. | `Dashboard.vue` | Feature 2 |
 | Failed login or register shows the server message in `<v-alert type="error">`. | Login and Register views | Feature 1 |
 
 ## Feature provenance
@@ -62,5 +68,4 @@ They do **not** authorize new scope — implement only from `features/feature-*.
 | Area | Introduced |
 |------|------------|
 | Registration, login, logout, session persistence, route guard | Feature 1 |
-| Owned-list read | Feature 1 |
-| List editing, dashboard, `MenuBar` | Feature 2 |
+| List CRUD, dashboard, `MenuBar` sign-out | Feature 2 |
